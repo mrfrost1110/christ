@@ -1,0 +1,44 @@
+version: "3.9"
+
+services:
+  portfolio:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: christ-ai-portfolio:latest
+    container_name: christ-ai-portfolio
+    environment:
+      - NODE_ENV=production
+      - TZ=Asia/Jakarta
+    restart: unless-stopped
+    mem_limit: 256m
+    networks:
+      - traefik_net
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=kreanovasi_appnet"
+      # HTTPS Router
+      - "traefik.http.routers.portfolio-secure.rule=Host(`christ-ai.tech`) || Host(`www.christ-ai.tech`)"
+      - "traefik.http.routers.portfolio-secure.entrypoints=websecure"
+      - "traefik.http.routers.portfolio-secure.tls.certresolver=le"
+      # HTTP Router (redirect to HTTPS)
+      - "traefik.http.routers.portfolio.rule=Host(`christ-ai.tech`) || Host(`www.christ-ai.tech`)"
+      - "traefik.http.routers.portfolio.entrypoints=web"
+      - "traefik.http.routers.portfolio.middlewares=https-redirect"
+      # Middlewares
+      - "traefik.http.middlewares.https-redirect.redirectscheme.scheme=https"
+      - "traefik.http.middlewares.https-redirect.redirectscheme.permanent=true"
+      # Service
+      - "traefik.http.services.portfolio.loadbalancer.server.port=3000"
+      - "traefik.http.services.portfolio.loadbalancer.server.scheme=http"
+
+networks:
+  traefik_net:
+    external: true
+    name: kreanovasi_appnet
