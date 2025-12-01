@@ -1,5 +1,8 @@
 .PHONY: help dev build start stop restart logs clean deploy
 
+# Docker compose command (use "docker compose" for newer Docker versions)
+DOCKER_COMPOSE = docker compose
+
 # Default target
 help:
 	@echo "================================================"
@@ -41,16 +44,16 @@ preview:
 # Docker Production
 # ==========================================
 build:
-	docker-compose build --no-cache
+	$(DOCKER_COMPOSE) build --no-cache
 
 start:
-	docker-compose up -d
+	$(DOCKER_COMPOSE) up -d
 
 stop:
-	docker-compose down
+	$(DOCKER_COMPOSE) down
 
 restart:
-	docker-compose restart
+	$(DOCKER_COMPOSE) restart
 
 deploy: build start
 	@echo "Deployment complete!"
@@ -59,17 +62,17 @@ deploy: build start
 # Utilities
 # ==========================================
 logs:
-	docker-compose logs -f
+	$(DOCKER_COMPOSE) logs -f
 
 shell:
 	docker exec -it christ-ai-portfolio sh
 
 status:
-	docker-compose ps
+	$(DOCKER_COMPOSE) ps
 
 # ==========================================
 # Cleanup
 # ==========================================
 clean:
-	docker-compose down -v --rmi all 2>/dev/null || true
+	$(DOCKER_COMPOSE) down -v --rmi all 2>/dev/null || true
 	docker system prune -f
