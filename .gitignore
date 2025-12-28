@@ -26,3 +26,10 @@ npm-debug.log*
 
 # Bun
 bun.lockb
+.pnpm-store/
+node_modules/
+.env.production
+*.BAK
+*.BOK
+*.bak
+.BOK/
