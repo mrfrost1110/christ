@@ -1,0 +1,31 @@
+version: "3.9"
+
+services:
+  portfolio:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: christ-ai-portfolio:latest
+    container_name: christ-ai-portfolio
+    environment:
+      - NODE_ENV=production
+      - TZ=Asia/Jakarta
+    restart: unless-stopped
+    mem_limit: 256m
+    networks:
+      - rtrw-app_rtrw_network
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "3"
+
+networks:
+  rtrw-app_rtrw_network:
+    external: true
