@@ -15,7 +15,7 @@ docker run --rm \
   --webroot-path=/var/www/certbot \
   -d christ-ai.tech \
   -d www.christ-ai.tech \
-  --email your-email@example.com \
+  --email christian.budiono11@gmail.com \
   --agree-tos \
   --no-eff-email \
   --force-renewal
